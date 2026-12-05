@@ -6,6 +6,7 @@
 [![CI](https://github.com/Pranav-Nexus/playwright-trace-doctor/actions/workflows/ci.yml/badge.svg)](https://github.com/Pranav-Nexus/playwright-trace-doctor/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![MCP Compatible](https://img.shields.io/badge/MCP-Compatible-green.svg)](https://modelcontextprotocol.io)
+[![Pranav-Nexus/playwright-trace-doctor MCP server](https://glama.ai/mcp/servers/Pranav-Nexus/playwright-trace-doctor/badges/score.svg)](https://glama.ai/mcp/servers/Pranav-Nexus/playwright-trace-doctor)
 
 ---
 
