@@ -35,7 +35,10 @@
     "self-healing",
     "debug"
   ],
-  "author": "Pranav H",
+  "author": {
+    "name": "Pranav H",
+    "url": "https://pranav-nexus.github.io/"
+  },
   "license": "MIT",
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
@@ -50,5 +53,6 @@
     "playwright": "^1.50.1",
     "tsx": "^4.19.3",
     "typescript": "^5.7.3"
-  }
+  },
+  "homepage": "https://pranav-nexus.github.io/"
 }
