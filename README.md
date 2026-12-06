@@ -187,3 +187,7 @@ Output:
 
 ## 📄 License
 [MIT](LICENSE) © 2026 Pranav H
+
+---
+
+Built by **[Pranav H](https://pranav-nexus.github.io/)** — [Portfolio](https://pranav-nexus.github.io/)
