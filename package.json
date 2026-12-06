@@ -50,7 +50,7 @@
   "devDependencies": {
     "@types/adm-zip": "^0.5.7",
     "@types/node": "^22.13.9",
-    "playwright": "^1.50.1",
+    "playwright": "^1.65.2",
     "tsx": "^4.19.3",
     "typescript": "^5.7.3"
   },
