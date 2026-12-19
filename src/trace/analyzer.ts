@@ -261,13 +261,96 @@ function extractDomContext(archive: ParsedTraceArchive, action?: TraceAction): D
   };
 }
 
+function stripHtmlBlocks(html: string, tagName: string, replacement = ''): string {
+  const openToken = `<${tagName}`;
+  const closeToken = `</${tagName}`;
+  let current = html;
+
+  while (true) {
+    const lower = current.toLowerCase();
+    let out = '';
+    let cursor = 0;
+    let removedAny = false;
+
+    while (cursor < current.length) {
+      const openIdx = lower.indexOf(openToken, cursor);
+      if (openIdx === -1) {
+        out += current.slice(cursor);
+        break;
+      }
+
+      const afterTagIdx = openIdx + openToken.length;
+      const nextChar = afterTagIdx < lower.length ? lower[afterTagIdx] : '';
+      if (nextChar !== '' && !/[\s/>]/.test(nextChar)) {
+        out += current.slice(cursor, afterTagIdx);
+        cursor = afterTagIdx;
+        continue;
+      }
+
+      const openEndIdx = lower.indexOf('>', afterTagIdx);
+      if (openEndIdx === -1) {
+        out += current.slice(cursor, openIdx);
+        removedAny = true;
+        cursor = current.length;
+        break;
+      }
+
+      if (current[openEndIdx - 1] === '/') {
+        out += current.slice(cursor, openIdx) + replacement;
+        removedAny = true;
+        cursor = openEndIdx + 1;
+        continue;
+      }
+
+      const closeIdx = lower.indexOf(closeToken, openEndIdx + 1);
+      if (closeIdx === -1) {
+        out += current.slice(cursor, openIdx) + replacement;
+        removedAny = true;
+        cursor = current.length;
+        break;
+      }
+
+      const closeEndIdx = lower.indexOf('>', closeIdx + closeToken.length);
+      out += current.slice(cursor, openIdx) + replacement;
+      removedAny = true;
+      cursor = closeEndIdx === -1 ? current.length : closeEndIdx + 1;
+    }
+
+    current = out;
+    if (!removedAny || replacement !== '') {
+      break;
+    }
+  }
+
+  return current;
+}
+
+function extractTextSelector(selector: string): string | undefined {
+  const marker = 'text=';
+  const startIdx = selector.indexOf(marker);
+  if (startIdx === -1) return undefined;
+
+  const valueStart = startIdx + marker.length;
+  if (valueStart >= selector.length) return '';
+
+  const quote = selector[valueStart];
+  if (quote === '"' || quote === "'") {
+    const endQuoteIdx = selector.indexOf(quote, valueStart + 1);
+    if (endQuoteIdx !== -1) {
+      return selector.slice(valueStart + 1, endQuoteIdx);
+    }
+    return selector.slice(valueStart + 1);
+  }
+
+  const combinatorIdx = selector.indexOf('>>', valueStart);
+  return (combinatorIdx === -1 ? selector.slice(valueStart) : selector.slice(valueStart, combinatorIdx)).trim();
+}
+
 function pruneHtmlForTokens(rawHtml: string): string {
-  return rawHtml
-    .replace(/<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi, '')
-    .replace(/<style\b[^<]*(?:(?!<\/style>)<[^<]*)*<\/style>/gi, '')
-    .replace(/<svg\b[^<]*(?:(?!<\/svg>)<[^<]*)*<\/svg>/gi, '<svg>[icon]</svg>')
-    .replace(/\s+/g, ' ')
-    .trim();
+  const withoutScripts = stripHtmlBlocks(rawHtml, 'script', '');
+  const withoutStyles = stripHtmlBlocks(withoutScripts, 'style', '');
+  const withSvgPlaceholders = stripHtmlBlocks(withoutStyles, 'svg', '<svg>[icon]</svg>');
+  return withSvgPlaceholders.replace(/\s+/g, ' ').trim();
 }
 
 function findSnippetMatchingSelector(html: string, selector: string): string | undefined {
@@ -279,9 +362,8 @@ function findSnippetMatchingSelector(html: string, selector: string): string | u
     if (match) return match[0];
   }
 
-  const textMatch = selector.match(/text=(['"]?)(.*?)\1/);
-  if (textMatch) {
-    const text = textMatch[2];
+  const text = extractTextSelector(selector);
+  if (text) {
     const idx = html.indexOf(text);
     if (idx !== -1) {
       return html.slice(Math.max(0, idx - 100), Math.min(html.length, idx + 150));
