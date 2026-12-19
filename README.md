@@ -121,6 +121,17 @@ Add to your MCP configuration (`antigravity.json`, `.cursor/mcp.json`, or `claud
 
 ---
 
+## 🌐 Try Online on Glama
+
+`playwright-trace-doctor` is listed and evaluated on the [Glama MCP Server Directory](https://glama.ai/mcp/servers/Pranav-Nexus/playwright-trace-doctor). Before installing locally, you can visit the Glama listing to:
+
+- Browse the server's 4 MCP tools and check its quality score (Quality: **A**, License: **A**, Maintenance: **B**)
+- Test the server online directly in your browser using [MCP Inspector](https://glama.ai/mcp/inspector)
+
+[![Pranav-Nexus/playwright-trace-doctor MCP server](https://glama.ai/mcp/servers/Pranav-Nexus/playwright-trace-doctor/badges/score.svg)](https://glama.ai/mcp/servers/Pranav-Nexus/playwright-trace-doctor)
+
+---
+
 ## 🛠️ MCP Tools Reference
 
 ### 1. `triage_failure` (Primary Tool)
